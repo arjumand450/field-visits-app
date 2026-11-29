@@ -1,16 +1,62 @@
-# field_visits_app
+# Field Visits App
 
-A new Flutter project.
+A Flutter app for rural health workers to record household visits offline.
+This is Task 1: data model and local Hive storage.
 
-## Getting Started
+## Schema
 
-This project is a starting point for a Flutter application.
+```
++----------------------+        +------------------------+        +----------------------+
+|      Household       | 1    * |         Visit          | 1    * |        Photo         |
+|     (typeId 0)       |--------|       (typeId 1)       |--------|     (typeId 2)       |
++----------------------+        +------------------------+        +----------------------+
+| id: String           |        | id: String             |        | id: String           |
+| headName: String     |        | householdId: String    |        | visitId: String      |
+| village: String      |        | visitDate: DateTime    |        | filePath: String     |
+| memberCount: int     |        | notes: String          |        | takenAt: DateTime    |
+| phone: String        |        | synced: bool           |        +----------------------+
+| createdAt: DateTime  |        +------------------------+
++----------------------+
+```
 
-A few resources to get you started if this is your first Flutter project:
+- One household has many visits (`Visit.householdId` -> `Household.id`).
+- One visit has many photos (`Photo.visitId` -> `Visit.id`).
+- `Visit.synced` is false by default. It will be used by the sync queue in a later task.
+- Photos store only the file path, not the image bytes, to keep the database small.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Hive boxes
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Box | Type | Key |
+|-----|------|-----|
+| `households` | `Box<Household>` | household id (e.g. H001) |
+| `visits` | `Box<Visit>` | visit id (e.g. V001) |
+| `photos` | `Box<Photo>` | photo id |
+
+All three adapters are registered and the boxes are opened in `main()` in `lib/main.dart`, before `runApp`.
+
+## Why Hive
+
+- **Works fully offline.** Data lives on the device, which is what field workers need in villages with no network.
+- **Fast and light.** It is a small key-value database written in pure Dart, which suits low-end Android phones.
+- **Simple with Dart objects.** `build_runner` generates type adapters, so models are stored directly without writing SQL.
+- **Easy to sync later.** Records have string ids and a `synced` flag, so a sync queue can find unsent visits.
+- **Trade-off.** Hive has no relational queries or joins, so linking visits to households is done in Dart code with ids. For this app's size that is acceptable.
+
+## Sample data
+
+`lib/sample_data.dart` adds 10 households and 20 visits if the boxes are empty.
+The app runs it at start, and you can also run it from the command line:
+
+```
+dart run bin/populate.dart
+```
+
+The script writes to a local `hive_data/` folder (ignored by git).
+
+## Setup
+
+1. Install the Flutter SDK
+2. `git clone https://github.com/arjumand450/field-visits-app`
+3. `flutter pub get`
+4. `dart run build_runner build --delete-conflicting-outputs`
+5. `flutter run -t lib/main.dart`
