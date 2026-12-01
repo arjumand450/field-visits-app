@@ -5,6 +5,8 @@ import 'models/visit.dart';
 import 'models/photo.dart';
 import 'sample_data.dart';
 import 'pages/splash_page.dart';
+import 'package:provider/provider.dart';
+import 'repositories/household_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,24 +16,30 @@ Future<void> main() async {
   Hive.registerAdapter(PhotoAdapter());
   final households = await Hive.openBox<Household>('households');
   final visits = await Hive.openBox<Visit>('visits');
-  await Hive.openBox<Photo>('photos');
+  final photos = await Hive.openBox<Photo>('photos');
   await populateSampleData(households, visits);
-  runApp(const MyApp());
+  runApp(MyApp(
+    repository: HouseholdRepository(households, visits, photos),
+  ));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final HouseholdRepository repository;
+  const MyApp({super.key, required this.repository});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Field Visits',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
+    return ChangeNotifierProvider.value(
+      value: repository,
+      child: MaterialApp(
+        title: 'Field Visits',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+          useMaterial3: true,
+        ),
+        home: const SplashPage(),
       ),
-            home: const SplashPage(),
     );
   }
 }

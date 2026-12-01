@@ -12,7 +12,6 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    // Hive is already open (main), so data is ready. Short pause for the splash.
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (!mounted) return;
       Navigator.pushReplacement(
