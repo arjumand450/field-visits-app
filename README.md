@@ -60,3 +60,12 @@ The script writes to a local `hive_data/` folder (ignored by git).
 3. `flutter pub get`
 4. `dart run build_runner build --delete-conflicting-outputs`
 5. `flutter run -t lib/main.dart`
+
+## Household entry UI (Task 2)
+- `HouseholdListPage` shows all households with an add button. Tapping a row opens the form to edit it.
+- `HouseholdFormPage` validates required fields (name, village, members, phone) before saving.
+- In edit mode, a visit can be added with notes and a "Capture photo" button.
+  The camera is mocked: the button stores a dummy path (`/mock/photos/photo_<time>.jpg`)
+  in the `Visit.photoPath` field and also saves a `Photo` record.
+- `HouseholdRepository` (a `ChangeNotifier` exposed with Provider) writes to Hive and calls
+  `notifyListeners()`, so the list updates when a household is added or edited.
