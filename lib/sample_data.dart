@@ -23,7 +23,6 @@ const _notes = [
   'Pregnant woman referred to clinic',
 ];
 
-/// Adds 10 households and 20 visits only if the boxes are empty.
 Future<void> populateSampleData(
   Box<Household> households,
   Box<Visit> visits,
@@ -46,7 +45,6 @@ Future<void> populateSampleData(
     );
   }
 
-  // 2 visits per household = 20 visits
   int v = 1;
   for (int i = 0; i < _heads.length; i++) {
     final hid = 'H${(i + 1).toString().padLeft(3, '0')}';
