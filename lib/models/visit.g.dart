@@ -1,10 +1,7 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
+
 
 part of 'visit.dart';
 
-// **************************************************************************
-// TypeAdapterGenerator
-// **************************************************************************
 
 class VisitAdapter extends TypeAdapter<Visit> {
   @override
@@ -22,13 +19,14 @@ class VisitAdapter extends TypeAdapter<Visit> {
       visitDate: fields[2] as DateTime,
       notes: fields[3] as String,
       synced: fields[4] as bool,
+      photoPath: fields[5] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Visit obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -38,7 +36,9 @@ class VisitAdapter extends TypeAdapter<Visit> {
       ..writeByte(3)
       ..write(obj.notes)
       ..writeByte(4)
-      ..write(obj.synced);
+      ..write(obj.synced)
+      ..writeByte(5)
+      ..write(obj.photoPath);
   }
 
   @override

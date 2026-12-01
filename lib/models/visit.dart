@@ -14,6 +14,8 @@ class Visit extends HiveObject {
   final String notes;
   @HiveField(4)
   final bool synced;
+  @HiveField(5)
+  final String? photoPath;
 
   Visit({
     required this.id,
@@ -21,5 +23,6 @@ class Visit extends HiveObject {
     required this.visitDate,
     required this.notes,
     this.synced = false,
+    this.photoPath,
   });
 }
