@@ -69,3 +69,13 @@ The script writes to a local `hive_data/` folder (ignored by git).
   in the `Visit.photoPath` field and also saves a `Photo` record.
 - `HouseholdRepository` (a `ChangeNotifier` exposed with Provider) writes to Hive and calls
   `notifyListeners()`, so the list updates when a household is added or edited.
+
+  ## Background sync (Task 3)
+- `Visit.synced` is the status flag. New visits are `false` and become `true` after a successful POST.
+- `SyncService` (`lib/services/sync_service.dart`) watches connectivity with `connectivity_plus`
+  and scans Hive for unsynced visits.
+- Each unsynced visit is POSTed to a mock REST endpoint (`jsonplaceholder.typicode.com/posts`).
+  On failure it retries with exponential backoff (2 s, 4 s, 3 attempts).
+- A timer runs the sync every 5 minutes, and it also runs when the network comes back.
+- Every attempt, success and failure is printed to the console with the `[Sync]` prefix.
+- A status bar shows "Syncing...", "Offline", or "All synced". Households with unsynced visits are highlighted.
